@@ -151,11 +151,11 @@ with MemoryJobQueue() as queue:
     queue.clear()
 ```
 
-`count()` is the number of items still in the list, including jobs currently in progress. `commit_job` removes a finished job. `rollback_job` marks it available again. `fail_job` is a no-op on the memory queue; the job stays in the list unless you remove it yourself.
+`count()` is the number of items still in the list, including jobs currently in progress. `commit_job` and `fail_job` remove a finished job. `rollback_job` marks it available again.
 
 ## Database queue
 
-`DbJobQueue` stores jobs in a table (default name `job_queue`). Supported providers: **SQLite**, **MySQL**, **PostgreSQL**. Pass an `sb_db_common` session. The queue creates the table if it is missing and resets `in_progress` on startup so interrupted jobs can run again.
+`DbJobQueue` stores jobs in a table (default name `job_queue`). Supported providers: **SQLite**, **MySQL**, **PostgreSQL**. Pass an `sb_db_common` session. Construct it as `DbJobQueue[JobClass](session)` or `DbJobQueue(session, job_class=JobClass)`. The queue creates the table if it is missing and resets `in_progress` on startup so interrupted jobs can run again.
 
 The job class must:
 
@@ -257,7 +257,7 @@ while queue.count() > 0 or pool.thread_count() > 0:
 pool.shutdown()
 ```
 
-A finished job with `SUCCESS` or a non-retry failure is committed. `FAIL_RETRY` is rolled back.
+A finished job with `SUCCESS` is committed. `FAIL_RETRY` is rolled back. `FAIL_NO_RETRY` is failed.
 
 ## Tests
 
@@ -281,7 +281,7 @@ python -m build
 ## Deploying
 
 ```bash
-python -m twine upload --repository testpypi dist/*
+python -m twine upload --repository pypi dist/*
 ```
 
 ## License

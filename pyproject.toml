@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sb_threadpool"
 readme = "README.md"
-version = "0.0.9"
+version = "0.0.12"
 authors = [
     { name = "Stephen Booth", email = "stephen.booth.za@gmail.com" },
 ]
@@ -23,3 +23,6 @@ dependencies = [
     "llist~=0.7.1",
     "sb-db-common>=1.0.3",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]
